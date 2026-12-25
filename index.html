@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#32050b" />
+  <title>Bốc Thăm Lì Xì — 9 Phong Bao May Mắn</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient falling petals & celebration confetti -->
+  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Mobile App Shell -->
+  <div class="mobile-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-coin" aria-hidden="true">
+          <span class="coin-hole"></span>
+        </div>
+        <span class="brand-tag" id="brandBadge">LÌ XÌ KHAI XUÂN</span>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="main-content">
+      <!-- Compact Hero -->
+      <section class="hero">
+        <div class="hero-ornament" aria-hidden="true">
+          <span class="orn-line"></span>
+          <span class="orn-dot"></span>
+          <span class="orn-line"></span>
+        </div>
+        <h1 class="hero-title" id="eventTitle">Bốc Thăm Lì Xì</h1>
+        <p class="hero-subtitle" id="eventSubtitle">Bốc 2 lần trong 9 phong bao — Ghi nhận kết quả lần bốc thứ 2!</p>
+      </section>
+
+      <!-- Turn Progress Card (2 Turns, Record 2nd Only) -->
+      <section class="turn-card" aria-label="Tiến trình lượt bốc">
+        <div class="turn-header">
+          <span class="turn-label" id="turnStatusText">Còn <strong>2 / 2</strong> lượt bốc</span>
+          <div class="turn-dots" id="turnDots" aria-hidden="true">
+            <span class="turn-dot active"></span>
+            <span class="turn-dot active"></span>
+          </div>
+        </div>
+
+        <div class="picked-slots" id="pickedSlots">
+          <div class="slot-box" id="slot0">
+            <span class="slot-idx">Lần 1 (Thử vận)</span>
+            <strong class="slot-val">Chưa chọn</strong>
+          </div>
+          <div class="slot-box slot-official" id="slot1">
+            <span class="slot-idx">Lần 2 (Ghi nhận)</span>
+            <strong class="slot-val">Chưa chọn</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3x3 Grid of 9 Red Envelopes -->
+      <section class="grid-section" aria-label="9 phong bao lì xì">
+        <div class="envelopes-grid" id="envelopesGrid"></div>
+      </section>
+
+      <!-- Action Banner (appears after 2 draws) -->
+      <section class="bottom-cta-wrap" id="claimBanner" hidden>
+        <button type="button" class="gold-btn full-btn" id="btnOpenClaimForm">
+          Nhập Tên & SĐT để ghi nhận thưởng →
+        </button>
+      </section>
+
+      <!-- Completed Customer Receipt Card (shown after submitting Name + Phone) -->
+      <section class="receipt-card" id="receiptCard" hidden>
+        <div class="receipt-badge">✓ ĐÃ GHI NHẬN THÀNH CÔNG</div>
+        <div class="receipt-customer" id="receiptCustomerName">Nguyễn Văn A</div>
+        <div class="receipt-phone" id="receiptCustomerPhone">0901234567</div>
+
+        <div class="receipt-main-prize">
+          <span class="receipt-main-label" id="receiptMainLabel">Giải thưởng ghi nhận (Lần 2)</span>
+          <strong class="receipt-main-value" id="receiptMainValue">200.000đ</strong>
+        </div>
+
+        <div class="receipt-ref" id="receiptRef">Lần 1 đã bốc (không tính): 50.000đ</div>
+        <div class="receipt-note" id="receiptMeta">Bạn đã hoàn thành 2/2 lượt bốc thăm.</div>
+
+        <button type="button" class="outline-btn full-btn" id="btnNextCustomer">
+          Lượt khách tiếp theo (Bàn mới 9 bao)
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reveal Prize Modal -->
+  <div class="modal-backdrop" id="revealModal" role="dialog" aria-modal="true" aria-labelledby="revealPrizeTitle" hidden>
+    <div class="reveal-stage">
+      <div class="sunburst" aria-hidden="true"></div>
+
+      <div class="opening-envelope" id="openingEnvelope">
+        <div class="oe-flap"></div>
+        <div class="oe-seal">LỘC</div>
+      </div>
+
+      <div class="reveal-card" id="revealCard">
+        <div class="reveal-corner tl"></div>
+        <div class="reveal-corner tr"></div>
+        <div class="reveal-corner bl"></div>
+        <div class="reveal-corner br"></div>
+
+        <div class="reveal-badge" id="revealTierBadge">LỘC ĐẦU XUÂN</div>
+        <div class="reveal-turn-tag" id="revealTurnTag">KẾT QUẢ LẦN 1 / 2</div>
+
+        <div class="reveal-upgrade-pill" id="revealUpgradePill" hidden>
+          ⬆ Cao hơn lần 1!
+        </div>
+
+        <div class="reveal-prize-wrap">
+          <div class="reveal-icon" id="revealIcon" aria-hidden="true">🧧</div>
+          <h2 class="reveal-prize" id="revealPrizeTitle">100.000đ</h2>
+        </div>
+
+        <p class="reveal-wish" id="revealWish">Chúc mừng năm mới vạn sự như ý!</p>
+        <div class="reveal-meta" id="revealMeta">Phong bao số #01</div>
+
+        <button type="button" class="gold-btn full-btn" id="btnRevealAction">
+          Bốc lần 2 để nhận quà cao hơn →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Registration Bottom Sheet (After 2 Draws — Records 2nd Draw Only) -->
+  <div class="sheet-backdrop" id="claimModal" role="dialog" aria-modal="true" aria-labelledby="claimTitle" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="claimTitle">Ghi Nhận Giải Thưởng</h2>
+          <p class="sheet-subtitle">Nhập họ tên và số điện thoại để lưu kết quả lần bốc thứ 2</p>
+        </div>
+        <button type="button" class="close-x" data-close="claimModal" aria-label="Đóng">&times;</button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="claim-summary" id="claimSummary"></div>
+
+        <form id="claimForm" class="claim-form" novalidate>
+          <label class="form-field">
+            <span>Họ và tên khách hàng <em class="req">*</em></span>
+            <input
+              type="text"
+              id="customerName"
+              placeholder="Ví dụ: Nguyễn Minh Anh"
+              maxlength="60"
+              autocomplete="name"
+              required
+            />
+          </label>
+
+          <label class="form-field">
+            <span>Số điện thoại <em class="req">*</em></span>
+            <input
+              type="tel"
+              id="customerPhone"
+              inputmode="numeric"
+              placeholder="Ví dụ: 0912345678"
+              maxlength="15"
+              autocomplete="tel"
+              required
+            />
+          </label>
+
+          <p class="form-error" id="claimError" role="alert" hidden></p>
+
+          <button type="submit" class="gold-btn full-btn submit-claim-btn" id="btnSubmitClaim">
+            Xác nhận & Ghi nhận thưởng
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
