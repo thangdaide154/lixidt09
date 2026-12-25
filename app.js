@@ -7,7 +7,7 @@
   const SEALS = ['PHÚC', 'LỘC', 'THỌ', 'AN', 'TẾT', 'PHÁT', 'TÀI', 'XUÂN', 'CÁT'];
 
   // Dán link Web App Google Apps Script (https://script.google.com/macros/s/.../exec) vào đây:
-  const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwWtNDSFhQ2g_D1L1gKH_d18Ne44Lf6Uv0576acwu-QCItOQq6G635XKk1MtxMACaqZYA/exec';
+  const GOOGLE_SHEET_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycby2jiPCbYHMOpuAtduf0w6Sryt6JFQSCLZY0J32fWZ6ERXARFtJ9n_a67Qzi3-xNBFw8A/exec';
 
   const DEFAULT_CONFIG = {
     title: 'Bốc Thăm Lì Xì',
