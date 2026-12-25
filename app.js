@@ -252,10 +252,6 @@
   const el = {
     brandBadge: document.getElementById('brandBadge'),
     eventTitle: document.getElementById('eventTitle'),
-    turnStatusText: document.getElementById('turnStatusText'),
-    turnDots: document.getElementById('turnDots'),
-    slot0: document.getElementById('slot0'),
-    slot1: document.getElementById('slot1'),
     envelopesGrid: document.getElementById('envelopesGrid'),
     claimBanner: document.getElementById('claimBanner'),
     btnOpenClaimForm: document.getElementById('btnOpenClaimForm'),
@@ -349,65 +345,9 @@
     document.title = `${config.title} — ${config.badge}`;
 
     const used = session.draws.length;
-    const remaining = Math.max(0, MAX_DRAWS - used);
     const latest = getLatestDraw();
-    const d1 = session.draws[0];
-    const d2 = session.draws[1];
 
-    if (session.submitted && session.record) {
-      el.turnStatusText.innerHTML = `Đã ghi nhận kết quả <strong>Lần ${session.record.officialDraw.drawOrder}</strong>`;
-    } else if (remaining === 0) {
-      el.turnStatusText.innerHTML = 'Xong 2 lượt! <strong>Nhập Tên & SĐT để nhận lì xì</strong>';
-    } else if (used === 1) {
-      el.turnStatusText.innerHTML = 'Còn <strong>1 lượt</strong> — Bốc lại hoặc nhận lì xì ngay!';
-    } else {
-      el.turnStatusText.innerHTML = `Còn <strong>${remaining} / ${MAX_DRAWS}</strong> lượt bốc`;
-    }
-
-    // Turn dots
-    const dots = el.turnDots.querySelectorAll('.turn-dot');
-    dots.forEach((dot, idx) => {
-      dot.classList.remove('active', 'used');
-      if (idx < used) dot.classList.add('used');
-      else if (!session.submitted) dot.classList.add('active');
-    });
-
-    // Slot 0 (Lần 1)
-    const s0Idx = el.slot0.querySelector('.slot-idx');
-    const s0Val = el.slot0.querySelector('.slot-val');
-    el.slot0.classList.remove('filled', 'previous-turn', 'official-won');
-    if (d1) {
-      el.slot0.classList.add('filled');
-      s0Val.textContent = d1.label;
-      if (d2) {
-        el.slot0.classList.add('previous-turn');
-        s0Idx.textContent = 'Lần 1';
-      } else if (session.submitted) {
-        el.slot0.classList.add('official-won');
-        s0Idx.textContent = '✓ Ghi nhận (Lần 1)';
-      } else {
-        el.slot0.classList.add('official-won');
-        s0Idx.textContent = 'Lần 1';
-      }
-    } else {
-      s0Idx.textContent = 'Lần 1';
-      s0Val.textContent = 'Chưa chọn';
-    }
-
-    // Slot 1 (Lần 2)
-    const s1Idx = el.slot1.querySelector('.slot-idx');
-    const s1Val = el.slot1.querySelector('.slot-val');
-    el.slot1.classList.remove('filled', 'official-won');
-    if (d2) {
-      el.slot1.classList.add('filled', 'official-won');
-      s1Idx.textContent = session.submitted ? '✓ Ghi nhận (Lần 2)' : 'Lần 2';
-      s1Val.textContent = d2.label;
-    } else {
-      s1Idx.textContent = 'Lần 2';
-      s1Val.textContent = session.submitted ? '—' : 'Chưa chọn';
-    }
-
-    // Render 3x3 Envelopes Grid with staggered animation delays
+    // Render 3x3 ROWANTO Envelopes Grid with staggered animation delays
     const isLocked = used >= MAX_DRAWS || session.submitted;
     const activeOrder = latest ? latest.drawOrder : null;
 
@@ -426,13 +366,24 @@
               data-id="${env.id}"
               style="--env-delay: ${floatDelay}s; --shimmer-delay: ${shimmerDelay}s;"
               ${isLocked ? 'disabled' : ''}
-              aria-label="Mở phong bao số ${num}"
+              aria-label="Mở phong bao lì xì ROWANTO số ${num}"
             >
               <div class="envelope-inner">
                 <div class="env-flap"></div>
-                <span class="env-num">#${num}</span>
-                <div class="env-seal">${escapeHtml(env.seal)}</div>
-                <span class="env-cta">Mở bao</span>
+                <div class="env-logo">
+                  <span class="env-logo-mark">R</span>
+                  <span class="env-logo-text">ROWANTO</span>
+                </div>
+                <div class="env-center">
+                  <div class="env-seal">
+                    <span class="env-seal-lixi">LÌ XÌ</span>
+                    <span class="env-seal-sub">${escapeHtml(env.seal)}</span>
+                  </div>
+                </div>
+                <div class="env-bottom">
+                  <span class="env-blessing">✦ KHAI XUÂN ✦</span>
+                  <span class="env-motif">BAO #${num}</span>
+                </div>
               </div>
             </button>
           `;
@@ -450,7 +401,10 @@
           <div class="envelope-card opened${stateCls}" data-id="${env.id}" aria-label="Bao số ${num} đã mở: ${escapeHtml(env.prize.label)}">
             <div class="envelope-inner">
               <div class="env-flap"></div>
-              <span class="env-num">#${num}</span>
+              <div class="env-logo">
+                <span class="env-logo-mark">R</span>
+                <span class="env-logo-text">ROWANTO</span>
+              </div>
               <div class="opened-body">
                 <span class="opened-turn">${turnTag}</span>
                 <div class="opened-prize">${escapeHtml(env.prize.label)}</div>
