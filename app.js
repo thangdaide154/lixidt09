@@ -6,6 +6,9 @@
   const ENVELOPE_COUNT = 9;
   const SEALS = ['PHÚC', 'LỘC', 'THỌ', 'AN', 'TẾT', 'PHÁT', 'TÀI', 'XUÂN', 'CÁT'];
 
+  // Dán link Web App Google Apps Script (https://script.google.com/macros/s/.../exec) vào đây:
+  const GOOGLE_SHEET_WEBAPP_URL = '';
+
   const DEFAULT_CONFIG = {
     title: 'Bốc Thăm Lì Xì',
     badge: 'ROWANTO LÌ XÌ KHAI XUÂN',
@@ -571,8 +574,50 @@
     setTimeout(() => el.customerName.focus(), 180);
   }
 
-  function handleClaimSubmit(e) {
+  async function sendToGoogleSheet(record, firstDraw) {
+    const url = (GOOGLE_SHEET_WEBAPP_URL || '').trim();
+    if (!url) return { sent: false, skipped: true };
+
+    const payload = {
+      name: record.name,
+      phone: record.phone,
+      prizeLabel: record.officialDraw.label,
+      prizeValue: record.officialDraw.value,
+      drawOrder: record.officialDraw.drawOrder,
+      envelopeId: record.officialDraw.envelopeId,
+      firstDrawLabel: firstDraw ? firstDraw.label : '',
+      createdAt: record.createdAt
+    };
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return { sent: res.ok || res.type === 'opaque' };
+    } catch {
+      // Fallback no-cors in case of strict mobile browser redirect behavior
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return { sent: true };
+      } catch {
+        return { sent: false };
+      }
+    }
+  }
+
+  let isSubmittingClaim = false;
+
+  async function handleClaimSubmit(e) {
     e.preventDefault();
+    if (isSubmittingClaim) return;
+
     const name = el.customerName.value.trim();
     const rawPhone = el.customerPhone.value.trim();
     const cleanPhone = rawPhone.replace(/[\s.-]/g, '');
@@ -595,7 +640,12 @@
     if (!latest) return;
 
     el.claimError.hidden = true;
+    isSubmittingClaim = true;
+    const prevBtnText = el.btnSubmitClaim.textContent;
+    el.btnSubmitClaim.disabled = true;
+    el.btnSubmitClaim.textContent = 'Đang ghi nhận...';
 
+    const firstDraw = state.session.draws[0] || null;
     const record = {
       id: Date.now(),
       name,
@@ -610,6 +660,8 @@
       createdAt: new Date().toISOString()
     };
 
+    const sheetResult = await sendToGoogleSheet(record, firstDraw);
+
     state.session.submitted = true;
     state.session.record = record;
     state.customers.unshift(record);
@@ -617,12 +669,19 @@
     el.customerName.value = '';
     el.customerPhone.value = '';
     el.claimModal.hidden = true;
+    el.btnSubmitClaim.disabled = false;
+    el.btnSubmitClaim.textContent = prevBtnText;
+    isSubmittingClaim = false;
 
     saveState();
     renderAll();
     sfx.playSaved();
     launchConfetti(95);
-    showToast(`Đã ghi nhận ${latest.label} cho ${name}!`);
+    if (!sheetResult.skipped && !sheetResult.sent) {
+      showToast(`Đã lưu tạm ${latest.label} — vui lòng kiểm tra kết nối mạng!`);
+    } else {
+      showToast(`Đã ghi nhận ${latest.label} cho ${name}!`);
+    }
   }
 
   function startNextCustomerBoard() {
