@@ -290,14 +290,13 @@ html, body {
   background: rgba(84, 12, 22, 0.6);
 }
 
-.slot-box.discarded {
-  opacity: 0.56;
+.slot-box.previous-turn {
+  opacity: 0.62;
   border-style: dashed;
-  border-color: rgba(243, 201, 105, 0.22);
+  border-color: rgba(243, 201, 105, 0.24);
 }
 
-.slot-box.discarded .slot-val {
-  text-decoration: line-through;
+.slot-box.previous-turn .slot-val {
   color: var(--text-muted);
 }
 
@@ -444,13 +443,12 @@ html, body {
   border-color: rgba(243, 201, 105, 0.45);
 }
 
-.envelope-card.opened.discarded .envelope-inner {
-  opacity: 0.58;
-  border-color: rgba(243, 201, 105, 0.22);
+.envelope-card.opened.previous-turn .envelope-inner {
+  opacity: 0.64;
+  border-color: rgba(243, 201, 105, 0.28);
 }
 
-.envelope-card.opened.discarded .opened-prize {
-  text-decoration: line-through;
+.envelope-card.opened.previous-turn .opened-prize {
   color: var(--text-muted);
 }
 
@@ -819,6 +817,16 @@ html, body {
   font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 16px;
+}
+
+.reveal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.reveal-actions [hidden] {
+  display: none;
 }
 
 /* Mobile Bottom Sheet Modals */

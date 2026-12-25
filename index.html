@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#32050b" />
-  <title>Bốc Thăm Lì Xì — 9 Phong Bao May Mắn</title>
+  <title>Bốc Thăm Lì Xì — ROWANTO LÌ XÌ KHAI XUÂN</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -26,7 +26,7 @@
         <div class="brand-coin" aria-hidden="true">
           <span class="coin-hole"></span>
         </div>
-        <span class="brand-tag" id="brandBadge">LÌ XÌ KHAI XUÂN</span>
+        <span class="brand-tag" id="brandBadge">ROWANTO LÌ XÌ KHAI XUÂN</span>
       </div>
     </header>
 
@@ -40,10 +40,9 @@
           <span class="orn-line"></span>
         </div>
         <h1 class="hero-title" id="eventTitle">Bốc Thăm Lì Xì</h1>
-        <p class="hero-subtitle" id="eventSubtitle">Bốc 2 lần trong 9 phong bao — Ghi nhận kết quả lần bốc thứ 2!</p>
       </section>
 
-      <!-- Turn Progress Card (2 Turns, Record 2nd Only) -->
+      <!-- Turn Progress Card (Up to 2 Turns, Can Claim After 1st or 2nd) -->
       <section class="turn-card" aria-label="Tiến trình lượt bốc">
         <div class="turn-header">
           <span class="turn-label" id="turnStatusText">Còn <strong>2 / 2</strong> lượt bốc</span>
@@ -55,11 +54,11 @@
 
         <div class="picked-slots" id="pickedSlots">
           <div class="slot-box" id="slot0">
-            <span class="slot-idx">Lần 1 (Thử vận)</span>
+            <span class="slot-idx">Lần 1</span>
             <strong class="slot-val">Chưa chọn</strong>
           </div>
-          <div class="slot-box slot-official" id="slot1">
-            <span class="slot-idx">Lần 2 (Ghi nhận)</span>
+          <div class="slot-box" id="slot1">
+            <span class="slot-idx">Lần 2</span>
             <strong class="slot-val">Chưa chọn</strong>
           </div>
         </div>
@@ -70,7 +69,7 @@
         <div class="envelopes-grid" id="envelopesGrid"></div>
       </section>
 
-      <!-- Action Banner (appears after 2 draws) -->
+      <!-- Action Banner (appears after Draw 1 or Draw 2) -->
       <section class="bottom-cta-wrap" id="claimBanner" hidden>
         <button type="button" class="gold-btn full-btn" id="btnOpenClaimForm">
           Nhập Tên & SĐT để ghi nhận thưởng →
@@ -84,12 +83,11 @@
         <div class="receipt-phone" id="receiptCustomerPhone">0901234567</div>
 
         <div class="receipt-main-prize">
-          <span class="receipt-main-label" id="receiptMainLabel">Giải thưởng ghi nhận (Lần 2)</span>
+          <span class="receipt-main-label" id="receiptMainLabel">Giải thưởng ghi nhận</span>
           <strong class="receipt-main-value" id="receiptMainValue">200.000đ</strong>
         </div>
 
-        <div class="receipt-ref" id="receiptRef">Lần 1 đã bốc (không tính): 50.000đ</div>
-        <div class="receipt-note" id="receiptMeta">Bạn đã hoàn thành 2/2 lượt bốc thăm.</div>
+        <div class="receipt-note" id="receiptMeta">Đã ghi nhận thành công.</div>
 
         <button type="button" class="outline-btn full-btn" id="btnNextCustomer">
           Lượt khách tiếp theo (Bàn mới 9 bao)
@@ -129,21 +127,26 @@
         <p class="reveal-wish" id="revealWish">Chúc mừng năm mới vạn sự như ý!</p>
         <div class="reveal-meta" id="revealMeta">Phong bao số #01</div>
 
-        <button type="button" class="gold-btn full-btn" id="btnRevealAction">
-          Bốc lần 2 để nhận quà cao hơn →
-        </button>
+        <div class="reveal-actions">
+          <button type="button" class="gold-btn full-btn" id="btnRevealAction">
+            Bốc tiếp lần 2 →
+          </button>
+          <button type="button" class="outline-btn full-btn" id="btnRevealClaimNow" hidden>
+            Dừng & Ghi nhận giải này
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Customer Registration Bottom Sheet (After 2 Draws — Records 2nd Draw Only) -->
+  <!-- Customer Registration Bottom Sheet -->
   <div class="sheet-backdrop" id="claimModal" role="dialog" aria-modal="true" aria-labelledby="claimTitle" hidden>
     <div class="sheet-panel">
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="sheet-header">
         <div>
           <h2 id="claimTitle">Ghi Nhận Giải Thưởng</h2>
-          <p class="sheet-subtitle">Nhập họ tên và số điện thoại để lưu kết quả lần bốc thứ 2</p>
+          <p class="sheet-subtitle">Nhập họ tên và số điện thoại để lưu phần thưởng của bạn</p>
         </div>
         <button type="button" class="close-x" data-close="claimModal" aria-label="Đóng">&times;</button>
       </div>

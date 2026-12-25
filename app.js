@@ -1,60 +1,27 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'lixi_mobile_9_higher2nd_v3';
+  const STORAGE_KEY = 'lixi_rowanto_9_v4';
   const MAX_DRAWS = 2;
   const ENVELOPE_COUNT = 9;
   const SEALS = ['PHÚC', 'LỘC', 'THỌ', 'AN', 'TẾT', 'PHÁT', 'TÀI', 'XUÂN', 'CÁT'];
 
-  const PRESETS = {
-    money: {
-      title: 'Bốc Thăm Lì Xì',
-      badge: 'LÌ XÌ KHAI XUÂN',
-      subtitle: 'Bốc 2 lần trong 9 phong bao — Ghi nhận kết quả lần bốc thứ 2!',
-      prizes: [
-        { label: '500.000đ', value: 500000, role: 'second', tier: 'jackpot', wish: 'ĐẠI CÁT ĐẠI LỢI! Lộc lớn gõ cửa, cả năm rực rỡ!' },
-        { label: '200.000đ', value: 200000, role: 'second', tier: 'high', wish: 'Phát tài phát lộc, tiền vào như nước!' },
-        { label: '100.000đ', value: 100000, role: 'auto', tier: 'high', wish: 'Vạn sự như ý, sức khỏe dồi dào!' },
-        { label: '100.000đ', value: 100000, role: 'auto', tier: 'high', wish: 'Xuân sang đắc lộc, bình an trọn năm!' },
-        { label: '50.000đ', value: 50000, role: 'auto', tier: 'normal', wish: 'Khai xuân hứng khởi, niềm vui ngập tràn!' },
-        { label: '50.000đ', value: 50000, role: 'auto', tier: 'normal', wish: 'Gia đình hạnh phúc, công việc hanh thông!' },
-        { label: '20.000đ', value: 20000, role: 'first', tier: 'normal', wish: 'Lộc nhỏ khởi đầu may mắn lớn!' },
-        { label: '20.000đ', value: 20000, role: 'first', tier: 'normal', wish: 'Thêm lộc thêm vui, rạng rỡ cả năm!' },
-        { label: '10.000đ', value: 10000, role: 'first', tier: 'normal', wish: 'Khởi động nhẹ nhàng — Lần 2 bứt phá lớn hơn!' }
-      ]
-    },
-    shop: {
-      title: 'Lì Xì Tri Ân Khách Hàng',
-      badge: 'ƯU ĐÃI ĐẦU XUÂN',
-      subtitle: 'Bốc 2 lần trong 9 phong bao — Ghi nhận ưu đãi cao hơn ở lần thứ 2!',
-      prizes: [
-        { label: 'Voucher 500K', value: 500000, role: 'second', tier: 'jackpot', wish: 'GIẢI ĐẶC BIỆT! Giảm trực tiếp 500.000đ cho đơn hàng!' },
-        { label: 'Voucher 200K', value: 200000, role: 'second', tier: 'high', wish: 'Lộc xuân cực hời — Giảm ngay 200.000đ!' },
-        { label: 'Voucher 100K', value: 100000, role: 'auto', tier: 'high', wish: 'Chúc quý khách năm mới phát tài!' },
-        { label: 'Giảm 20%', value: 80000, role: 'auto', tier: 'high', wish: 'Ưu đãi giảm 20% toàn bộ sản phẩm!' },
-        { label: 'Giảm 15%', value: 60000, role: 'auto', tier: 'normal', wish: 'Đầu xuân mua sắm thả ga, giảm ngay 15%!' },
-        { label: 'Giảm 10%', value: 40000, role: 'auto', tier: 'normal', wish: 'Chúc quý khách vạn sự như ý!' },
-        { label: 'Quà bí mật 🎁', value: 30000, role: 'first', tier: 'fun', wish: 'Nhận ngay 1 phần quà tri ân tại quầy!' },
-        { label: 'Freeship 🚚', value: 20000, role: 'first', tier: 'normal', wish: 'Miễn phí giao hàng cho đơn kế tiếp!' },
-        { label: 'Lì xì 10K', value: 10000, role: 'first', tier: 'normal', wish: 'Lộc khai màn — Lần 2 chắc chắn rực rỡ hơn!' }
-      ]
-    },
-    fun: {
-      title: 'Lì Xì Nhân Phẩm',
-      badge: 'VUI XUÂN',
-      subtitle: 'Bốc 2 lần trong 9 phong bao — Chỉ chốt phần thưởng lần 2!',
-      prizes: [
-        { label: '500.000đ', value: 500000, role: 'second', tier: 'jackpot', wish: 'Nhân phẩm đỉnh cao! Lộc lớn đầu năm!' },
-        { label: '200.000đ', value: 200000, role: 'second', tier: 'high', wish: 'Tiền đầy túi, tình đầy tim!' },
-        { label: '100.000đ', value: 100000, role: 'auto', tier: 'high', wish: 'Năm mới rủng rỉnh, vạn sự cát tường!' },
-        { label: '50.000đ', value: 50000, role: 'auto', tier: 'normal', wish: 'Lộc xuân ấm áp, sức khỏe dồi dào!' },
-        { label: '1 ly trà sữa 🧋', value: 45000, role: 'auto', tier: 'fun', wish: 'Ngọt ngào cả năm, full topping!' },
-        { label: '1 ly cà phê ☕', value: 35000, role: 'auto', tier: 'fun', wish: 'Tỉnh táo bứt phá suốt cả năm mới!' },
-        { label: '20.000đ', value: 20000, role: 'first', tier: 'normal', wish: 'Thêm lộc thêm may mắn!' },
-        { label: 'Bánh kẹo Tết 🍬', value: 15000, role: 'first', tier: 'fun', wish: 'Ngọt ngào sum vầy, cả năm vui tươi!' },
-        { label: '10.000đ', value: 10000, role: 'first', tier: 'normal', wish: 'Mở màn nhẹ nhàng — Lần 2 sẽ cao hơn!' }
-      ]
-    }
+  const DEFAULT_CONFIG = {
+    title: 'Bốc Thăm Lì Xì',
+    badge: 'ROWANTO LÌ XÌ KHAI XUÂN',
+    higherSecondDraw: true,
+    soundEnabled: true,
+    prizes: [
+      { label: '500.000đ', value: 500000, role: 'second', tier: 'jackpot', wish: 'ĐẠI CÁT ĐẠI LỢI! Lộc lớn gõ cửa, cả năm rực rỡ!' },
+      { label: '200.000đ', value: 200000, role: 'second', tier: 'high', wish: 'Phát tài phát lộc, tiền vào như nước!' },
+      { label: '100.000đ', value: 100000, role: 'auto', tier: 'high', wish: 'Vạn sự như ý, sức khỏe dồi dào!' },
+      { label: '100.000đ', value: 100000, role: 'auto', tier: 'high', wish: 'Xuân sang đắc lộc, bình an trọn năm!' },
+      { label: '50.000đ', value: 50000, role: 'auto', tier: 'normal', wish: 'Khai xuân hứng khởi, niềm vui ngập tràn!' },
+      { label: '50.000đ', value: 50000, role: 'auto', tier: 'normal', wish: 'Gia đình hạnh phúc, công việc hanh thông!' },
+      { label: '20.000đ', value: 20000, role: 'first', tier: 'normal', wish: 'Lộc nhỏ khởi đầu may mắn lớn!' },
+      { label: '20.000đ', value: 20000, role: 'first', tier: 'normal', wish: 'Thêm lộc thêm vui, rạng rỡ cả năm!' },
+      { label: '10.000đ', value: 10000, role: 'first', tier: 'normal', wish: 'Chúc mừng năm mới an khang thịnh vượng!' }
+    ]
   };
 
   // --- Synthesized Web Audio FX ---
@@ -120,22 +87,6 @@
       .replace(/'/g, '&#39;');
   }
 
-  function inferValueFromLabel(label) {
-    const str = String(label || '').trim().toLowerCase();
-    const matchK = str.match(/(\d+(?:[.,]\d+)?)\s*k\b/);
-    if (matchK) {
-      return Math.round(parseFloat(matchK[1].replace(',', '.')) * 1000);
-    }
-    const digits = str.replace(/[^\d]/g, '');
-    return digits ? parseInt(digits, 10) : 0;
-  }
-
-  function inferTierFromValue(val, maxVal) {
-    if (maxVal > 0 && val >= maxVal) return 'jackpot';
-    if (maxVal > 0 && val >= maxVal * 0.35) return 'high';
-    return 'normal';
-  }
-
   function formatDateTime(iso) {
     try {
       const d = new Date(iso);
@@ -151,11 +102,9 @@
   }
 
   function tierLabel(tier, isSecondDraw) {
-    if (isSecondDraw) {
-      if (tier === 'jackpot') return 'ĐẠI CÁT — CHỐT GIẢI ĐẶC BIỆT';
-      return 'KẾT QUẢ CHÍNH THỨC (LẦN 2)';
-    }
-    return 'LƯỢT MỞ MÀN (LẦN 1)';
+    if (tier === 'jackpot') return 'ĐẠI CÁT — GIẢI ĐẶC BIỆT';
+    if (isSecondDraw) return 'PHÁT TÀI PHÁT LỘC';
+    return 'LỘC ĐẦU XUÂN';
   }
 
   function tierIcon(tier) {
@@ -178,23 +127,17 @@
   }
 
   function createDefaultState() {
-    const p = PRESETS.money;
-    const config = {
-      title: p.title,
-      badge: p.badge,
-      subtitle: p.subtitle,
-      higherSecondDraw: true,
-      soundEnabled: true,
-      prizes: p.prizes.map((x) => ({ ...x }))
-    };
     return {
-      config,
+      config: {
+        ...DEFAULT_CONFIG,
+        prizes: DEFAULT_CONFIG.prizes.map((x) => ({ ...x }))
+      },
       board: buildEmptyBoard(),
       session: {
         usedPrizeIndices: [],
-        draws: [], // [{ envelopeId, prizeIndex, label, value, tier, wish }]
+        draws: [], // [{ envelopeId, prizeIndex, drawOrder, label, value, tier, wish }]
         submitted: false,
-        record: null // { id, name, phone, officialDraw, firstDraw, createdAt }
+        record: null // { id, name, phone, officialDraw, createdAt }
       },
       customers: []
     };
@@ -225,7 +168,7 @@
   let state = loadState();
   let isAnimating = false;
 
-  // --- Smart Prize Selection (Guarantees Draw 2 > Draw 1 when enabled) ---
+  // --- Smart Prize Selection (Draw 2 is ALWAYS strictly higher than Draw 1) ---
   function pickPrizeForTurn(turnNumber) {
     const prizes = state.config.prizes.map((p, idx) => ({
       ...p,
@@ -241,13 +184,10 @@
     const enforceHigher = state.config.higherSecondDraw !== false;
 
     if (turnNumber === 1) {
-      // Candidates allowed in Draw 1: role 'first' or 'auto'
       let candidates = available.filter((p) => p.role === 'first' || p.role === 'auto');
       if (candidates.length === 0) candidates = available.slice();
 
       if (enforceHigher) {
-        // Only pick a Draw 1 prize if there exists at least one remaining prize
-        // eligible for Draw 2 (role 'second' or 'auto') with strictly higher value!
         const eligible = candidates.filter((c) =>
           available.some(
             (other) =>
@@ -259,7 +199,6 @@
         if (eligible.length > 0) {
           candidates = eligible;
         } else {
-          // Fallback: strictly less than max value of any remaining prize
           const maxVal = Math.max(...available.map((p) => p.value));
           const belowMax = available.filter((p) => p.value < maxVal);
           if (belowMax.length > 0) candidates = belowMax;
@@ -279,7 +218,6 @@
       if (strictlyHigherRole.length > 0) {
         candidates = strictlyHigherRole;
       } else {
-        // Fallback across ALL remaining prizes to strictly beat Draw 1
         const strictlyHigherAny = available.filter((p) => p.value > firstDraw.value);
         if (strictlyHigherAny.length > 0) {
           candidates = strictlyHigherAny;
@@ -290,11 +228,15 @@
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
+  function getLatestDraw() {
+    const draws = state.session.draws;
+    return draws.length > 0 ? draws[draws.length - 1] : null;
+  }
+
   // --- DOM Refs ---
   const el = {
     brandBadge: document.getElementById('brandBadge'),
     eventTitle: document.getElementById('eventTitle'),
-    eventSubtitle: document.getElementById('eventSubtitle'),
     turnStatusText: document.getElementById('turnStatusText'),
     turnDots: document.getElementById('turnDots'),
     slot0: document.getElementById('slot0'),
@@ -307,7 +249,6 @@
     receiptCustomerPhone: document.getElementById('receiptCustomerPhone'),
     receiptMainLabel: document.getElementById('receiptMainLabel'),
     receiptMainValue: document.getElementById('receiptMainValue'),
-    receiptRef: document.getElementById('receiptRef'),
     receiptMeta: document.getElementById('receiptMeta'),
     btnNextCustomer: document.getElementById('btnNextCustomer'),
     // Reveal modal
@@ -322,6 +263,7 @@
     revealWish: document.getElementById('revealWish'),
     revealMeta: document.getElementById('revealMeta'),
     btnRevealAction: document.getElementById('btnRevealAction'),
+    btnRevealClaimNow: document.getElementById('btnRevealClaimNow'),
     // Claim modal
     claimModal: document.getElementById('claimModal'),
     claimSummary: document.getElementById('claimSummary'),
@@ -348,18 +290,20 @@
 
     el.brandBadge.textContent = config.badge;
     el.eventTitle.textContent = config.title;
-    el.eventSubtitle.textContent = config.subtitle;
     document.title = `${config.title} — ${config.badge}`;
 
     const used = session.draws.length;
     const remaining = Math.max(0, MAX_DRAWS - used);
+    const latest = getLatestDraw();
+    const d1 = session.draws[0];
+    const d2 = session.draws[1];
 
-    if (session.submitted) {
-      el.turnStatusText.innerHTML = 'Đã ghi nhận kết quả <strong>Lần 2</strong>';
+    if (session.submitted && session.record) {
+      el.turnStatusText.innerHTML = `Đã ghi nhận kết quả <strong>Lần ${session.record.officialDraw.drawOrder}</strong>`;
     } else if (remaining === 0) {
-      el.turnStatusText.innerHTML = 'Xong lần 2! <strong>Nhập tên & SĐT để ghi nhận</strong>';
+      el.turnStatusText.innerHTML = 'Xong 2 lượt! <strong>Nhập Tên & SĐT để ghi nhận</strong>';
     } else if (used === 1) {
-      el.turnStatusText.innerHTML = 'Còn <strong>1 lượt cuối</strong> — Chốt kết quả lần 2!';
+      el.turnStatusText.innerHTML = 'Còn <strong>1 lượt</strong> — Bốc tiếp hoặc ghi nhận ngay!';
     } else {
       el.turnStatusText.innerHTML = `Còn <strong>${remaining} / ${MAX_DRAWS}</strong> lượt bốc`;
     }
@@ -369,44 +313,48 @@
     dots.forEach((dot, idx) => {
       dot.classList.remove('active', 'used');
       if (idx < used) dot.classList.add('used');
-      else dot.classList.add('active');
+      else if (!session.submitted) dot.classList.add('active');
     });
 
-    // Slot 0 (Lần 1 - thử vận, gạch bỏ khi đã bốc lần 2)
-    const d1 = session.draws[0];
-    const d2 = session.draws[1];
+    // Slot 0 (Lần 1)
     const s0Idx = el.slot0.querySelector('.slot-idx');
     const s0Val = el.slot0.querySelector('.slot-val');
-    el.slot0.classList.remove('filled', 'discarded');
+    el.slot0.classList.remove('filled', 'previous-turn', 'official-won');
     if (d1) {
       el.slot0.classList.add('filled');
       s0Val.textContent = d1.label;
       if (d2) {
-        el.slot0.classList.add('discarded');
-        s0Idx.textContent = 'Lần 1 (Không tính)';
+        el.slot0.classList.add('previous-turn');
+        s0Idx.textContent = 'Lần 1';
+      } else if (session.submitted) {
+        el.slot0.classList.add('official-won');
+        s0Idx.textContent = '✓ Ghi nhận (Lần 1)';
       } else {
-        s0Idx.textContent = 'Lần 1 (Thử vận)';
+        el.slot0.classList.add('official-won');
+        s0Idx.textContent = 'Lần 1';
       }
     } else {
-      s0Idx.textContent = 'Lần 1 (Thử vận)';
+      s0Idx.textContent = 'Lần 1';
       s0Val.textContent = 'Chưa chọn';
     }
 
-    // Slot 1 (Lần 2 - ghi nhận chính thức)
+    // Slot 1 (Lần 2)
     const s1Idx = el.slot1.querySelector('.slot-idx');
     const s1Val = el.slot1.querySelector('.slot-val');
     el.slot1.classList.remove('filled', 'official-won');
     if (d2) {
       el.slot1.classList.add('filled', 'official-won');
-      s1Idx.textContent = '✓ Ghi nhận (Lần 2)';
+      s1Idx.textContent = session.submitted ? '✓ Ghi nhận (Lần 2)' : 'Lần 2';
       s1Val.textContent = d2.label;
     } else {
-      s1Idx.textContent = 'Lần 2 (Ghi nhận)';
-      s1Val.textContent = 'Chưa chọn';
+      s1Idx.textContent = 'Lần 2';
+      s1Val.textContent = session.submitted ? '—' : 'Chưa chọn';
     }
 
     // Render 3x3 Envelopes Grid
     const isLocked = used >= MAX_DRAWS || session.submitted;
+    const activeOrder = latest ? latest.drawOrder : null;
+
     el.envelopesGrid.innerHTML = board
       .map((env) => {
         const num = String(env.id).padStart(2, '0');
@@ -424,14 +372,13 @@
           `;
         }
 
-        const isFirstAndDiscarded = env.drawOrder === 1 && used >= MAX_DRAWS;
-        const isSecondWin = env.drawOrder === 2;
-        const stateCls = isSecondWin ? ' official-win' : isFirstAndDiscarded ? ' discarded' : '';
-        const turnTag = isSecondWin
-          ? '✓ Ghi nhận'
-          : isFirstAndDiscarded
-            ? 'Lần 1 (Bỏ)'
-            : 'Lần 1';
+        const isCurrentOfficial = env.drawOrder === activeOrder;
+        const isPrevious = env.drawOrder < activeOrder;
+        const stateCls = isCurrentOfficial ? ' official-win' : isPrevious ? ' previous-turn' : '';
+        const turnTag =
+          isCurrentOfficial && (session.submitted || used >= MAX_DRAWS)
+            ? '✓ Ghi nhận'
+            : `Lần ${env.drawOrder}`;
 
         return `
           <div class="envelope-card opened${stateCls}" data-id="${env.id}" aria-label="Bao số ${num} đã mở: ${escapeHtml(env.prize.label)}">
@@ -448,26 +395,26 @@
       })
       .join('');
 
-    // Claim CTA banner
-    if (used >= MAX_DRAWS && !session.submitted && d2) {
+    // Claim CTA banner — available after Draw 1 OR Draw 2!
+    if (latest && !session.submitted) {
       el.claimBanner.hidden = false;
-      el.btnOpenClaimForm.textContent = `Nhập Tên & SĐT để ghi nhận ${d2.label} →`;
+      el.btnOpenClaimForm.textContent =
+        used === 1
+          ? `Ghi nhận ngay ${latest.label} (Nhập Tên & SĐT) →`
+          : `Nhập Tên & SĐT để ghi nhận ${latest.label} →`;
     } else {
       el.claimBanner.hidden = true;
     }
 
-    // Completed Receipt Card (Official 2nd Draw ONLY)
+    // Completed Receipt Card
     if (session.submitted && session.record) {
       const rec = session.record;
       el.receiptCard.hidden = false;
       el.receiptCustomerName.textContent = rec.name;
       el.receiptCustomerPhone.textContent = rec.phone;
-      el.receiptMainLabel.textContent = `Giải thưởng chính thức • Lần 2 (Bao #${String(rec.officialDraw.envelopeId).padStart(2, '0')})`;
+      el.receiptMainLabel.textContent = `Giải thưởng ghi nhận • Lần ${rec.officialDraw.drawOrder} (Bao #${String(rec.officialDraw.envelopeId).padStart(2, '0')})`;
       el.receiptMainValue.textContent = rec.officialDraw.label;
-      el.receiptRef.textContent = rec.firstDraw
-        ? `Lần 1 đã bốc (không tính): ${rec.firstDraw.label} (Bao #${String(rec.firstDraw.envelopeId).padStart(2, '0')})`
-        : '';
-      el.receiptMeta.textContent = `Đã ghi nhận lúc ${formatDateTime(rec.createdAt)} • Hoàn tất 2/2 lượt`;
+      el.receiptMeta.textContent = `Đã ghi nhận lúc ${formatDateTime(rec.createdAt)}`;
     } else {
       el.receiptCard.hidden = true;
     }
@@ -477,7 +424,7 @@
   function pickEnvelope(id) {
     if (isAnimating) return;
     if (state.session.submitted) {
-      showToast('Bạn đã hoàn thành lượt bốc thăm!');
+      showToast('Bạn đã ghi nhận phần thưởng rồi!');
       return;
     }
     if (state.session.draws.length >= MAX_DRAWS) {
@@ -505,6 +452,7 @@
     state.session.draws.push({
       envelopeId: env.id,
       prizeIndex: picked._idx,
+      drawOrder: turnNumber,
       label: picked.label,
       value: picked.value,
       tier: picked.tier || 'normal',
@@ -533,8 +481,8 @@
       el.openingEnvelope.classList.add('hidden');
       el.revealTierBadge.textContent = tierLabel(picked.tier, isSecond);
       el.revealTurnTag.textContent = isSecond
-        ? 'LẦN 2 / 2 — KẾT QUẢ ĐƯỢC GHI NHẬN'
-        : 'LẦN 1 / 2 — BẠN CÒN 1 LƯỢT ĐỂ NÂNG GIẢI';
+        ? 'KẾT QUẢ LẦN 2 / 2'
+        : 'KẾT QUẢ LẦN 1 / 2';
 
       if (isSecond && firstDraw && picked.value > firstDraw.value) {
         el.revealUpgradePill.textContent = `⬆ Cao hơn lần 1 (${firstDraw.label} → ${picked.label})`;
@@ -545,15 +493,16 @@
 
       el.revealIcon.textContent = tierIcon(picked.tier);
       el.revealPrizeTitle.textContent = picked.label;
-      el.revealWish.textContent = isSecond
-        ? picked.wish
-        : 'Đây là lượt mở màn! Chọn thêm 1 phong bao nữa để chốt kết quả chính thức cao hơn nhé!';
+      el.revealWish.textContent = picked.wish;
       el.revealMeta.textContent = `Phong bao số #${String(env.id).padStart(2, '0')}`;
 
       if (!isSecond) {
-        el.btnRevealAction.textContent = 'Bốc lần 2 để chốt quà cao hơn →';
+        el.btnRevealAction.textContent = 'Bốc tiếp lần 2 →';
+        el.btnRevealClaimNow.textContent = `Dừng & Ghi nhận ${picked.label} ngay`;
+        el.btnRevealClaimNow.hidden = false;
       } else {
         el.btnRevealAction.textContent = `Nhập Tên & SĐT ghi nhận ${picked.label} →`;
+        el.btnRevealClaimNow.hidden = true;
       }
 
       if (isBig) el.revealCard.classList.add('is-jackpot');
@@ -573,19 +522,23 @@
     }
   }
 
-  // --- Customer Registration Form (Records ONLY 2nd Draw) ---
+  function handleRevealClaimNow() {
+    if (isAnimating) return;
+    el.revealModal.hidden = true;
+    openClaimModal();
+  }
+
+  // --- Customer Registration Form (Records Latest Draw: Lần 1 or Lần 2) ---
   function openClaimModal() {
-    if (state.session.draws.length < MAX_DRAWS || state.session.submitted) return;
-    const d1 = state.session.draws[0];
-    const d2 = state.session.draws[1];
+    const latest = getLatestDraw();
+    if (!latest || state.session.submitted) return;
 
     el.claimError.hidden = true;
     el.claimSummary.innerHTML = `
-      <div class="claim-summary-title">Giải thưởng được ghi nhận (Lần 2 • Bao #${String(d2.envelopeId).padStart(2, '0')})</div>
-      <div class="claim-summary-prize">${escapeHtml(d2.label)}</div>
-      <div class="claim-summary-sub">Lần 1 đã bốc (không tính): ${escapeHtml(d1.label)} (Bao #${String(d1.envelopeId).padStart(2, '0')})</div>
+      <div class="claim-summary-title">Giải thưởng ghi nhận (Lần ${latest.drawOrder} • Bao #${String(latest.envelopeId).padStart(2, '0')})</div>
+      <div class="claim-summary-prize">${escapeHtml(latest.label)}</div>
     `;
-    el.btnSubmitClaim.textContent = `Xác nhận & Ghi nhận ${d2.label}`;
+    el.btnSubmitClaim.textContent = `Xác nhận & Ghi nhận ${latest.label}`;
     el.claimModal.hidden = false;
     setTimeout(() => el.customerName.focus(), 180);
   }
@@ -610,24 +563,21 @@
       return;
     }
 
+    const latest = getLatestDraw();
+    if (!latest) return;
+
     el.claimError.hidden = true;
 
-    const d1 = state.session.draws[0];
-    const d2 = state.session.draws[1];
     const record = {
       id: Date.now(),
       name,
       phone: cleanPhone,
       officialDraw: {
-        envelopeId: d2.envelopeId,
-        label: d2.label,
-        value: d2.value,
-        tier: d2.tier
-      },
-      firstDraw: {
-        envelopeId: d1.envelopeId,
-        label: d1.label,
-        value: d1.value
+        drawOrder: latest.drawOrder,
+        envelopeId: latest.envelopeId,
+        label: latest.label,
+        value: latest.value,
+        tier: latest.tier
       },
       createdAt: new Date().toISOString()
     };
@@ -644,7 +594,7 @@
     renderAll();
     sfx.playSaved();
     launchConfetti(95);
-    showToast(`Đã ghi nhận ${d2.label} cho ${name}!`);
+    showToast(`Đã ghi nhận ${latest.label} cho ${name}!`);
   }
 
   function startNextCustomerBoard() {
@@ -766,6 +716,7 @@
   });
 
   el.btnRevealAction.addEventListener('click', handleRevealAction);
+  el.btnRevealClaimNow.addEventListener('click', handleRevealClaimNow);
   el.btnOpenClaimForm.addEventListener('click', openClaimModal);
   el.claimForm.addEventListener('submit', handleClaimSubmit);
   el.btnNextCustomer.addEventListener('click', startNextCustomerBoard);
