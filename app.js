@@ -574,19 +574,14 @@
     setTimeout(() => el.customerName.focus(), 180);
   }
 
-  async function sendToGoogleSheet(record, firstDraw) {
+  async function sendToGoogleSheet(record) {
     const url = (GOOGLE_SHEET_WEBAPP_URL || '').trim();
     if (!url) return { sent: false, skipped: true };
 
     const payload = {
       name: record.name,
       phone: record.phone,
-      prizeLabel: record.officialDraw.label,
-      prizeValue: record.officialDraw.value,
-      drawOrder: record.officialDraw.drawOrder,
-      envelopeId: record.officialDraw.envelopeId,
-      firstDrawLabel: firstDraw ? firstDraw.label : '',
-      createdAt: record.createdAt
+      prizeLabel: record.officialDraw.label
     };
 
     try {
@@ -645,7 +640,6 @@
     el.btnSubmitClaim.disabled = true;
     el.btnSubmitClaim.textContent = 'Đang ghi nhận...';
 
-    const firstDraw = state.session.draws[0] || null;
     const record = {
       id: Date.now(),
       name,
@@ -660,7 +654,7 @@
       createdAt: new Date().toISOString()
     };
 
-    const sheetResult = await sendToGoogleSheet(record, firstDraw);
+    const sheetResult = await sendToGoogleSheet(record);
 
     state.session.submitted = true;
     state.session.record = record;
