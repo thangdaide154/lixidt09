@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'lixi_rowanto_9_v5';
+  const STORAGE_KEY = 'lixi_rowanto_9_v6';
   const MAX_DRAWS = 2;
   const ENVELOPE_COUNT = 9;
   const SEALS = ['PHÚC', 'LỘC', 'THỌ', 'AN', 'TẾT', 'PHÁT', 'TÀI', 'XUÂN', 'CÁT'];
@@ -12,32 +12,32 @@
     higherSecondDraw: true,
     soundEnabled: true,
     prizes: [
-      { label: '500.000đ', value: 500000, role: 'second', tier: 'jackpot', wish: 'ĐẠI CÁT ĐẠI LỢI! Lộc lớn gõ cửa, cả năm rực rỡ!' },
-      { label: '200.000đ', value: 200000, role: 'second', tier: 'high', wish: 'Phát tài phát lộc, tiền vào như nước!' },
-      { label: '100.000đ', value: 100000, role: 'auto', tier: 'high', wish: 'Vạn sự như ý, sức khỏe dồi dào!' },
-      { label: '100.000đ', value: 100000, role: 'auto', tier: 'high', wish: 'Xuân sang đắc lộc, bình an trọn năm!' },
-      { label: '50.000đ', value: 50000, role: 'auto', tier: 'normal', wish: 'Khai xuân hứng khởi, niềm vui ngập tràn!' },
-      { label: '50.000đ', value: 50000, role: 'auto', tier: 'normal', wish: 'Gia đình hạnh phúc, công việc hanh thông!' },
-      { label: '20.000đ', value: 20000, role: 'first', tier: 'normal', wish: 'Lộc nhỏ khởi đầu may mắn lớn!' },
-      { label: '20.000đ', value: 20000, role: 'first', tier: 'normal', wish: 'Thêm lộc thêm vui, rạng rỡ cả năm!' },
-      { label: '10.000đ', value: 10000, role: 'first', tier: 'normal', wish: 'Chúc mừng năm mới an khang thịnh vượng!' }
+      { label: '125.000đ', value: 125000, weight: 20, role: 'second', tier: 'jackpot', wish: 'ĐẠI CÁT ĐẠI LỢI! Lộc lớn gõ cửa, cả năm rực rỡ!' },
+      { label: '125.000đ', value: 125000, weight: 20, role: 'second', tier: 'jackpot', wish: 'CHÚC MỪNG ĐẠI LỘC! Vạn sự như ý, phát tài phát lộc!' },
+      { label: '100.000đ', value: 100000, weight: 30, role: 'second', tier: 'high', wish: 'Phát tài phát lộc, công việc hanh thông, tiền vào như nước!' },
+      { label: '100.000đ', value: 100000, weight: 30, role: 'second', tier: 'high', wish: 'Xuân sang đắc lộc, sức khỏe dồi dào, bình an trọn năm!' },
+      { label: '75.000đ', value: 75000, weight: 12, role: 'first', tier: 'normal', wish: 'Lộc xuân hứng khởi, niềm vui ngập tràn!' },
+      { label: '50.000đ', value: 50000, weight: 22, role: 'first', tier: 'normal', wish: 'Khai xuân đắc lộc, gia đình hạnh phúc, bình an!' },
+      { label: '50.000đ', value: 50000, weight: 22, role: 'first', tier: 'normal', wish: 'Lộc đầu năm ấm áp, chúc bạn năm mới rạng rỡ!' },
+      { label: '50.000đ', value: 50000, weight: 22, role: 'first', tier: 'normal', wish: 'Thêm lộc thêm vui, nụ cười luôn nở trên môi!' },
+      { label: '50.000đ', value: 50000, weight: 22, role: 'first', tier: 'normal', wish: 'Chúc mừng năm mới an khang thịnh vượng!' }
     ]
   };
 
-  // Live social-proof winners (100k - 500k)
+  // Live social-proof winners (matching 100k - 125k top prizes)
   const LIVE_WINNERS = [
-    { name: 'Nguyễn Minh Anh', phone: '0912***458', amount: '500.000đ', time: 'Vừa xong' },
-    { name: 'Trần Quốc Bảo', phone: '0983***719', amount: '200.000đ', time: '12 giây trước' },
-    { name: 'Lê Thị Thu Hương', phone: '0904***231', amount: '100.000đ', time: '28 giây trước' },
-    { name: 'Phạm Đức Mạnh', phone: '0978***602', amount: '300.000đ', time: 'Vừa xong' },
-    { name: 'Võ Ngọc Linh', phone: '0936***845', amount: '500.000đ', time: '1 phút trước' },
-    { name: 'Hoàng Gia Huy', phone: '0869***114', amount: '150.000đ', time: 'Vừa xong' },
-    { name: 'Đỗ Thanh Tâm', phone: '0945***927', amount: '200.000đ', time: '40 giây trước' },
-    { name: 'Bùi Khánh Vy', phone: '0387***530', amount: '400.000đ', time: 'Vừa xong' },
-    { name: 'Đặng Tuấn Kiệt', phone: '0961***382', amount: '100.000đ', time: '1 phút trước' },
-    { name: 'Ngô Phương Thảo', phone: '0918***764', amount: '500.000đ', time: 'Vừa xong' },
-    { name: 'Vũ Quang Minh', phone: '0909***295', amount: '250.000đ', time: '35 giây trước' },
-    { name: 'Dương Mỹ Duyên', phone: '0972***641', amount: '200.000đ', time: 'Vừa xong' }
+    { name: 'Nguyễn Minh Anh', phone: '0912***458', amount: '125.000đ', time: 'Vừa xong' },
+    { name: 'Trần Quốc Bảo', phone: '0983***719', amount: '100.000đ', time: '12 giây trước' },
+    { name: 'Lê Thị Thu Hương', phone: '0904***231', amount: '125.000đ', time: '28 giây trước' },
+    { name: 'Phạm Đức Mạnh', phone: '0978***602', amount: '100.000đ', time: 'Vừa xong' },
+    { name: 'Võ Ngọc Linh', phone: '0936***845', amount: '125.000đ', time: '1 phút trước' },
+    { name: 'Hoàng Gia Huy', phone: '0869***114', amount: '100.000đ', time: 'Vừa xong' },
+    { name: 'Đỗ Thanh Tâm', phone: '0945***927', amount: '125.000đ', time: '40 giây trước' },
+    { name: 'Bùi Khánh Vy', phone: '0387***530', amount: '100.000đ', time: 'Vừa xong' },
+    { name: 'Đặng Tuấn Kiệt', phone: '0961***382', amount: '125.000đ', time: '1 phút trước' },
+    { name: 'Ngô Phương Thảo', phone: '0918***764', amount: '100.000đ', time: 'Vừa xong' },
+    { name: 'Vũ Quang Minh', phone: '0909***295', amount: '125.000đ', time: '35 giây trước' },
+    { name: 'Dương Mỹ Duyên', phone: '0972***641', amount: '100.000đ', time: 'Vừa xong' }
   ];
 
   // --- Synthesized Web Audio FX ---
@@ -184,12 +184,23 @@
   let state = loadState();
   let isAnimating = false;
 
-  // --- Smart Prize Selection (Draw 2 is ALWAYS strictly higher than Draw 1) ---
+  function weightedRandomPick(items) {
+    const totalWeight = items.reduce((sum, item) => sum + Math.max(1, Number(item.weight) || 1), 0);
+    let r = Math.random() * totalWeight;
+    for (const item of items) {
+      r -= Math.max(1, Number(item.weight) || 1);
+      if (r <= 0) return item;
+    }
+    return items[items.length - 1];
+  }
+
+  // --- Smart Weighted Prize Selection (Draw 1: mostly 50k; Draw 2: 100k & 125k, always > Draw 1) ---
   function pickPrizeForTurn(turnNumber) {
     const prizes = state.config.prizes.map((p, idx) => ({
       ...p,
       _idx: idx,
       value: Number(p.value) || 0,
+      weight: Number(p.weight) || 10,
       role: p.role || 'auto'
     }));
 
@@ -221,7 +232,7 @@
         }
       }
 
-      return candidates[Math.floor(Math.random() * candidates.length)];
+      return weightedRandomPick(candidates);
     }
 
     const firstDraw = state.session.draws[0];
@@ -240,7 +251,7 @@
       }
     }
 
-    return candidates[Math.floor(Math.random() * candidates.length)];
+    return weightedRandomPick(candidates);
   }
 
   function getLatestDraw() {
