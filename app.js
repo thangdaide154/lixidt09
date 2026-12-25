@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'lixi_rowanto_9_v4';
+  const STORAGE_KEY = 'lixi_rowanto_9_v5';
   const MAX_DRAWS = 2;
   const ENVELOPE_COUNT = 9;
   const SEALS = ['PHÚC', 'LỘC', 'THỌ', 'AN', 'TẾT', 'PHÁT', 'TÀI', 'XUÂN', 'CÁT'];
@@ -23,6 +23,22 @@
       { label: '10.000đ', value: 10000, role: 'first', tier: 'normal', wish: 'Chúc mừng năm mới an khang thịnh vượng!' }
     ]
   };
+
+  // Live social-proof winners (100k - 500k)
+  const LIVE_WINNERS = [
+    { name: 'Nguyễn Minh Anh', phone: '0912***458', amount: '500.000đ', time: 'Vừa xong' },
+    { name: 'Trần Quốc Bảo', phone: '0983***719', amount: '200.000đ', time: '12 giây trước' },
+    { name: 'Lê Thị Thu Hương', phone: '0904***231', amount: '100.000đ', time: '28 giây trước' },
+    { name: 'Phạm Đức Mạnh', phone: '0978***602', amount: '300.000đ', time: 'Vừa xong' },
+    { name: 'Võ Ngọc Linh', phone: '0936***845', amount: '500.000đ', time: '1 phút trước' },
+    { name: 'Hoàng Gia Huy', phone: '0869***114', amount: '150.000đ', time: 'Vừa xong' },
+    { name: 'Đỗ Thanh Tâm', phone: '0945***927', amount: '200.000đ', time: '40 giây trước' },
+    { name: 'Bùi Khánh Vy', phone: '0387***530', amount: '400.000đ', time: 'Vừa xong' },
+    { name: 'Đặng Tuấn Kiệt', phone: '0961***382', amount: '100.000đ', time: '1 phút trước' },
+    { name: 'Ngô Phương Thảo', phone: '0918***764', amount: '500.000đ', time: 'Vừa xong' },
+    { name: 'Vũ Quang Minh', phone: '0909***295', amount: '250.000đ', time: '35 giây trước' },
+    { name: 'Dương Mỹ Duyên', phone: '0972***641', amount: '200.000đ', time: 'Vừa xong' }
+  ];
 
   // --- Synthesized Web Audio FX ---
   class SoundFX {
@@ -135,9 +151,9 @@
       board: buildEmptyBoard(),
       session: {
         usedPrizeIndices: [],
-        draws: [], // [{ envelopeId, prizeIndex, drawOrder, label, value, tier, wish }]
+        draws: [],
         submitted: false,
-        record: null // { id, name, phone, officialDraw, createdAt }
+        record: null
       },
       customers: []
     };
@@ -208,7 +224,6 @@
       return candidates[Math.floor(Math.random() * candidates.length)];
     }
 
-    // Turn 2
     const firstDraw = state.session.draws[0];
     let candidates = available.filter((p) => p.role === 'second' || p.role === 'auto');
     if (candidates.length === 0) candidates = available.slice();
@@ -251,6 +266,12 @@
     receiptMainValue: document.getElementById('receiptMainValue'),
     receiptMeta: document.getElementById('receiptMeta'),
     btnNextCustomer: document.getElementById('btnNextCustomer'),
+    // Live winner popup
+    winnerPopup: document.getElementById('winnerPopup'),
+    wpName: document.getElementById('wpName'),
+    wpPhone: document.getElementById('wpPhone'),
+    wpAmount: document.getElementById('wpAmount'),
+    wpTime: document.getElementById('wpTime'),
     // Reveal modal
     revealModal: document.getElementById('revealModal'),
     openingEnvelope: document.getElementById('openingEnvelope'),
@@ -283,6 +304,41 @@
     toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2500);
   }
 
+  // --- Continuous Live Winner Popup Ticker (100k - 500k) ---
+  let winnerIdx = Math.floor(Math.random() * LIVE_WINNERS.length);
+  let winnerHideTimer = null;
+  let winnerNextTimer = null;
+
+  function scheduleNextWinnerPopup(delayMs) {
+    clearTimeout(winnerNextTimer);
+    winnerNextTimer = setTimeout(showNextWinnerPopup, delayMs);
+  }
+
+  function showNextWinnerPopup() {
+    // Pause popup while reveal or claim modal is open
+    if (!el.revealModal.hidden || !el.claimModal.hidden) {
+      el.winnerPopup.classList.remove('show');
+      scheduleNextWinnerPopup(2000);
+      return;
+    }
+
+    const item = LIVE_WINNERS[winnerIdx % LIVE_WINNERS.length];
+    winnerIdx += 1;
+
+    el.wpName.textContent = item.name;
+    el.wpPhone.textContent = `(${item.phone})`;
+    el.wpAmount.textContent = item.amount;
+    el.wpTime.textContent = item.time;
+
+    el.winnerPopup.classList.add('show');
+
+    clearTimeout(winnerHideTimer);
+    winnerHideTimer = setTimeout(() => {
+      el.winnerPopup.classList.remove('show');
+      scheduleNextWinnerPopup(1600 + Math.floor(Math.random() * 1400));
+    }, 3400);
+  }
+
   // --- Rendering ---
   function renderAll() {
     const { config, board, session } = state;
@@ -301,9 +357,9 @@
     if (session.submitted && session.record) {
       el.turnStatusText.innerHTML = `Đã ghi nhận kết quả <strong>Lần ${session.record.officialDraw.drawOrder}</strong>`;
     } else if (remaining === 0) {
-      el.turnStatusText.innerHTML = 'Xong 2 lượt! <strong>Nhập Tên & SĐT để ghi nhận</strong>';
+      el.turnStatusText.innerHTML = 'Xong 2 lượt! <strong>Nhập Tên & SĐT để nhận lì xì</strong>';
     } else if (used === 1) {
-      el.turnStatusText.innerHTML = 'Còn <strong>1 lượt</strong> — Bốc tiếp hoặc ghi nhận ngay!';
+      el.turnStatusText.innerHTML = 'Còn <strong>1 lượt</strong> — Bốc lại hoặc nhận lì xì ngay!';
     } else {
       el.turnStatusText.innerHTML = `Còn <strong>${remaining} / ${MAX_DRAWS}</strong> lượt bốc`;
     }
@@ -351,17 +407,27 @@
       s1Val.textContent = session.submitted ? '—' : 'Chưa chọn';
     }
 
-    // Render 3x3 Envelopes Grid
+    // Render 3x3 Envelopes Grid with staggered animation delays
     const isLocked = used >= MAX_DRAWS || session.submitted;
     const activeOrder = latest ? latest.drawOrder : null;
 
     el.envelopesGrid.innerHTML = board
-      .map((env) => {
+      .map((env, idx) => {
         const num = String(env.id).padStart(2, '0');
+        const floatDelay = ((idx * 0.37) % 2.8).toFixed(2);
+        const shimmerDelay = ((idx * 0.55) % 4.2).toFixed(2);
+
         if (!env.opened) {
           const lockCls = isLocked ? ' locked' : '';
           return `
-            <button type="button" class="envelope-card${lockCls}" data-id="${env.id}" ${isLocked ? 'disabled' : ''} aria-label="Mở phong bao số ${num}">
+            <button
+              type="button"
+              class="envelope-card${lockCls}"
+              data-id="${env.id}"
+              style="--env-delay: ${floatDelay}s; --shimmer-delay: ${shimmerDelay}s;"
+              ${isLocked ? 'disabled' : ''}
+              aria-label="Mở phong bao số ${num}"
+            >
               <div class="envelope-inner">
                 <div class="env-flap"></div>
                 <span class="env-num">#${num}</span>
@@ -395,13 +461,10 @@
       })
       .join('');
 
-    // Claim CTA banner — available after Draw 1 OR Draw 2!
+    // Claim CTA banner
     if (latest && !session.submitted) {
       el.claimBanner.hidden = false;
-      el.btnOpenClaimForm.textContent =
-        used === 1
-          ? `Ghi nhận ngay ${latest.label} (Nhập Tên & SĐT) →`
-          : `Nhập Tên & SĐT để ghi nhận ${latest.label} →`;
+      el.btnOpenClaimForm.textContent = `NHẬN LÌ XÌ ${latest.label}`;
     } else {
       el.claimBanner.hidden = true;
     }
@@ -436,6 +499,8 @@
     if (!env || env.opened) return;
 
     isAnimating = true;
+    el.winnerPopup.classList.remove('show');
+
     const turnNumber = state.session.draws.length + 1;
     const picked = pickPrizeForTurn(turnNumber);
 
@@ -462,7 +527,6 @@
     saveState();
     renderAll();
 
-    // Opening modal animation
     const isSecond = turnNumber === MAX_DRAWS;
     const isBig = isSecond || picked.tier === 'jackpot';
     const firstDraw = state.session.draws[0];
@@ -480,9 +544,7 @@
     setTimeout(() => {
       el.openingEnvelope.classList.add('hidden');
       el.revealTierBadge.textContent = tierLabel(picked.tier, isSecond);
-      el.revealTurnTag.textContent = isSecond
-        ? 'KẾT QUẢ LẦN 2 / 2'
-        : 'KẾT QUẢ LẦN 1 / 2';
+      el.revealTurnTag.textContent = isSecond ? 'KẾT QUẢ LẦN 2 / 2' : 'KẾT QUẢ LẦN 1 / 2';
 
       if (isSecond && firstDraw && picked.value > firstDraw.value) {
         el.revealUpgradePill.textContent = `⬆ Cao hơn lần 1 (${firstDraw.label} → ${picked.label})`;
@@ -497,11 +559,11 @@
       el.revealMeta.textContent = `Phong bao số #${String(env.id).padStart(2, '0')}`;
 
       if (!isSecond) {
-        el.btnRevealAction.textContent = 'Bốc tiếp lần 2 →';
-        el.btnRevealClaimNow.textContent = `Dừng & Ghi nhận ${picked.label} ngay`;
+        el.btnRevealAction.textContent = 'BỐC LẠI';
+        el.btnRevealClaimNow.textContent = `NHẬN LÌ XÌ ${picked.label}`;
         el.btnRevealClaimNow.hidden = false;
       } else {
-        el.btnRevealAction.textContent = `Nhập Tên & SĐT ghi nhận ${picked.label} →`;
+        el.btnRevealAction.textContent = `NHẬN LÌ XÌ ${picked.label}`;
         el.btnRevealClaimNow.hidden = true;
       }
 
@@ -528,17 +590,18 @@
     openClaimModal();
   }
 
-  // --- Customer Registration Form (Records Latest Draw: Lần 1 or Lần 2) ---
+  // --- Customer Registration Form ---
   function openClaimModal() {
     const latest = getLatestDraw();
     if (!latest || state.session.submitted) return;
 
+    el.winnerPopup.classList.remove('show');
     el.claimError.hidden = true;
     el.claimSummary.innerHTML = `
       <div class="claim-summary-title">Giải thưởng ghi nhận (Lần ${latest.drawOrder} • Bao #${String(latest.envelopeId).padStart(2, '0')})</div>
       <div class="claim-summary-prize">${escapeHtml(latest.label)}</div>
     `;
-    el.btnSubmitClaim.textContent = `Xác nhận & Ghi nhận ${latest.label}`;
+    el.btnSubmitClaim.textContent = `NHẬN LÌ XÌ ${latest.label}`;
     el.claimModal.hidden = false;
     setTimeout(() => el.customerName.focus(), 180);
   }
@@ -610,36 +673,150 @@
     showToast('Đã làm mới 9 phong bao cho lượt khách tiếp theo!');
   }
 
-  // --- Canvas Visual FX ---
+  // --- Festive Background Canvas: Peach Blossoms + Flying Swallows + Fireworks ---
   const bgCanvas = document.getElementById('bgCanvas');
   const bgCtx = bgCanvas.getContext('2d');
   const fxCanvas = document.getElementById('fxCanvas');
   const fxCtx = fxCanvas.getContext('2d');
-  let petals = [];
+
+  let blossoms = [];
+  let swallows = [];
+  let rockets = [];
+  let sparks = [];
   let confetti = [];
+  let frameTick = 0;
 
   function resizeCanvases() {
-    bgCanvas.width = window.innerWidth;
+    const mobileW = Math.min(window.innerWidth, 430);
+    bgCanvas.width = mobileW;
     bgCanvas.height = window.innerHeight;
     fxCanvas.width = window.innerWidth;
     fxCanvas.height = window.innerHeight;
   }
 
-  function initPetals() {
-    petals = Array.from({ length: 16 }, () => ({
-      x: Math.random() * window.innerWidth,
-      y: Math.random() * window.innerHeight,
-      r: 3 + Math.random() * 3.5,
-      vx: -0.25 + Math.random() * 0.5,
-      vy: 0.4 + Math.random() * 0.7,
-      a: Math.random() * Math.PI * 2,
-      s: (Math.random() - 0.5) * 0.03,
-      c: Math.random() > 0.45 ? 'rgba(255, 214, 102, 0.42)' : 'rgba(255, 179, 198, 0.34)'
+  function initFestiveScene() {
+    const w = bgCanvas.width;
+    const h = bgCanvas.height;
+
+    // 1. Peach blossoms (full 5-petal flowers + drifting petals)
+    blossoms = Array.from({ length: 24 }, (_, idx) => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      size: idx % 3 === 0 ? 6.5 + Math.random() * 4.5 : 3.5 + Math.random() * 3,
+      isFlower: idx % 3 === 0,
+      vx: -0.35 + Math.random() * 0.7,
+      vy: 0.45 + Math.random() * 0.75,
+      angle: Math.random() * Math.PI * 2,
+      spin: (Math.random() - 0.5) * 0.025,
+      alpha: 0.52 + Math.random() * 0.35
     }));
+
+    // 2. Flying Tết swallows (chim én)
+    swallows = Array.from({ length: 4 }, (_, idx) => {
+      const dir = idx % 2 === 0 ? 1 : -1;
+      return {
+        x: dir === 1 ? -40 - idx * 85 : w + 40 + idx * 85,
+        y: 65 + Math.random() * Math.min(220, h * 0.32),
+        dir,
+        speed: (0.9 + Math.random() * 0.7) * dir,
+        scale: 0.65 + Math.random() * 0.4,
+        wingPhase: Math.random() * Math.PI * 2,
+        wingSpeed: 0.14 + Math.random() * 0.06,
+        waveOffset: Math.random() * Math.PI * 2
+      };
+    });
+  }
+
+  function spawnFireworkRocket() {
+    const w = bgCanvas.width;
+    const h = bgCanvas.height;
+    const palette = [
+      ['#fff0b8', '#f3c969', '#ff9f1c'],
+      ['#ff8fab', '#ff4d6d', '#fff0f3'],
+      ['#ffe66d', '#ff6b6b', '#ffffff'],
+      ['#ffd166', '#ffb703', '#fb8500']
+    ];
+    rockets.push({
+      x: w * (0.14 + Math.random() * 0.72),
+      y: h * (0.65 + Math.random() * 0.25),
+      targetY: h * (0.12 + Math.random() * 0.32),
+      vy: -(4.2 + Math.random() * 2.2),
+      vx: (Math.random() - 0.5) * 0.8,
+      colors: palette[Math.floor(Math.random() * palette.length)]
+    });
+  }
+
+  function explodeFirework(x, y, colors) {
+    const count = 24 + Math.floor(Math.random() * 14);
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+      const speed = 1.2 + Math.random() * 2.8;
+      sparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+        decay: 0.015 + Math.random() * 0.012,
+        r: 1.4 + Math.random() * 1.5
+      });
+    }
+  }
+
+  function drawPeachFlower(ctx, size) {
+    // 5 soft pink petals
+    for (let i = 0; i < 5; i++) {
+      ctx.save();
+      ctx.rotate((Math.PI * 2 * i) / 5);
+      ctx.fillStyle = '#ff9ebb';
+      ctx.beginPath();
+      ctx.ellipse(0, -size * 0.55, size * 0.38, size * 0.52, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    // Golden center stamen
+    ctx.fillStyle = '#ffe680';
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawSwallow(ctx, sw) {
+    const flap = Math.sin(sw.wingPhase) * 9;
+    ctx.save();
+    ctx.translate(sw.x, sw.y);
+    ctx.scale(sw.dir * sw.scale, sw.scale);
+
+    // Body + forked tail
+    ctx.fillStyle = 'rgba(255, 224, 146, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.quadraticCurveTo(2, -3.5, -9, -1);
+    ctx.lineTo(-17, -5);
+    ctx.lineTo(-12, 0.5);
+    ctx.lineTo(-17, 5.5);
+    ctx.lineTo(-8, 2.5);
+    ctx.quadraticCurveTo(3, 4, 12, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Animated swept wings
+    ctx.strokeStyle = 'rgba(255, 236, 179, 0.85)';
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(3, -1);
+    ctx.quadraticCurveTo(-2, -10 + flap, -10, -13 + flap * 1.25);
+    ctx.moveTo(2, 1);
+    ctx.quadraticCurveTo(-1, 7 - flap * 0.55, -7, 10 - flap * 0.7);
+    ctx.stroke();
+
+    ctx.restore();
   }
 
   function launchConfetti(count) {
-    const colors = ['#fff0b8', '#f3c969', '#ff4d4d', '#ffd166', '#ffffff'];
+    const colors = ['#fff0b8', '#f3c969', '#ff4d4d', '#ffd166', '#ff8fab', '#ffffff'];
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight * 0.45;
     for (let i = 0; i < count; i++) {
@@ -661,25 +838,117 @@
   }
 
   function loopCanvas() {
-    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-    for (const p of petals) {
-      p.x += p.vx + Math.sin(p.a) * 0.25;
-      p.y += p.vy;
-      p.a += p.s;
-      if (p.y > bgCanvas.height + 12) {
-        p.y = -12;
-        p.x = Math.random() * bgCanvas.width;
-      }
+    frameTick += 1;
+    const w = bgCanvas.width;
+    const h = bgCanvas.height;
+
+    bgCtx.clearRect(0, 0, w, h);
+
+    // Periodically launch background fireworks
+    if (frameTick === 25 || frameTick % 105 === 0) {
+      spawnFireworkRocket();
+    }
+
+    // Update & draw firework rockets
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.x += r.vx;
+      r.y += r.vy;
+
       bgCtx.save();
-      bgCtx.translate(p.x, p.y);
-      bgCtx.rotate(p.a);
-      bgCtx.fillStyle = p.c;
+      bgCtx.fillStyle = r.colors[0];
+      bgCtx.shadowColor = r.colors[0];
+      bgCtx.shadowBlur = 8;
       bgCtx.beginPath();
-      bgCtx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+      bgCtx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+      bgCtx.fill();
+
+      // Tail glow
+      bgCtx.strokeStyle = 'rgba(255, 224, 140, 0.45)';
+      bgCtx.lineWidth = 1.6;
+      bgCtx.beginPath();
+      bgCtx.moveTo(r.x, r.y);
+      bgCtx.lineTo(r.x - r.vx * 3, r.y - r.vy * 3.5);
+      bgCtx.stroke();
+      bgCtx.restore();
+
+      if (r.y <= r.targetY) {
+        explodeFirework(r.x, r.y, r.colors);
+        rockets.splice(i, 1);
+      }
+    }
+
+    // Update & draw firework burst sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.045;
+      s.vx *= 0.98;
+      s.life -= s.decay;
+
+      if (s.life <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+
+      bgCtx.save();
+      bgCtx.globalAlpha = Math.max(0, s.life * 0.85);
+      bgCtx.fillStyle = s.color;
+      bgCtx.shadowColor = s.color;
+      bgCtx.shadowBlur = 6;
+      bgCtx.beginPath();
+      bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       bgCtx.fill();
       bgCtx.restore();
     }
 
+    // Update & draw flying swallows (chim én)
+    for (const sw of swallows) {
+      sw.x += sw.speed;
+      sw.wingPhase += sw.wingSpeed;
+      sw.y += Math.sin(frameTick * 0.03 + sw.waveOffset) * 0.45;
+
+      if (sw.dir === 1 && sw.x > w + 55) {
+        sw.x = -55;
+        sw.y = 65 + Math.random() * Math.min(220, h * 0.34);
+      } else if (sw.dir === -1 && sw.x < -55) {
+        sw.x = w + 55;
+        sw.y = 65 + Math.random() * Math.min(220, h * 0.34);
+      }
+
+      drawSwallow(bgCtx, sw);
+    }
+
+    // Update & draw peach blossoms & drifting petals (hoa đào)
+    for (const p of blossoms) {
+      p.x += p.vx + Math.sin(p.angle) * 0.35;
+      p.y += p.vy;
+      p.angle += p.spin;
+
+      if (p.y > h + 16) {
+        p.y = -16;
+        p.x = Math.random() * w;
+      }
+      if (p.x < -16) p.x = w + 16;
+      if (p.x > w + 16) p.x = -16;
+
+      bgCtx.save();
+      bgCtx.globalAlpha = p.alpha;
+      bgCtx.translate(p.x, p.y);
+      bgCtx.rotate(p.angle);
+      if (p.isFlower) {
+        drawPeachFlower(bgCtx, p.size);
+      } else {
+        bgCtx.fillStyle = '#ffb3c6';
+        bgCtx.beginPath();
+        bgCtx.ellipse(0, 0, p.size, p.size * 0.56, 0, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      bgCtx.restore();
+    }
+
+    // Celebration confetti (on envelope open)
     if (confetti.length > 0) {
       fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
       for (let i = confetti.length - 1; i >= 0; i--) {
@@ -734,8 +1003,12 @@
 
   // --- Boot ---
   resizeCanvases();
-  initPetals();
-  window.addEventListener('resize', resizeCanvases);
+  initFestiveScene();
+  window.addEventListener('resize', () => {
+    resizeCanvases();
+    initFestiveScene();
+  });
   renderAll();
   loopCanvas();
+  scheduleNextWinnerPopup(1500);
 })();

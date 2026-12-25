@@ -14,12 +14,14 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Ambient falling petals & celebration confetti -->
-  <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <!-- Celebration confetti on envelope open -->
   <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
 
   <!-- Mobile App Shell -->
   <div class="mobile-shell">
+    <!-- Festive Background Canvas: Peach Blossoms, Swallows & Fireworks -->
+    <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+
     <!-- Top Bar -->
     <header class="topbar">
       <div class="brand">
@@ -42,7 +44,7 @@
         <h1 class="hero-title" id="eventTitle">Bốc Thăm Lì Xì</h1>
       </section>
 
-      <!-- Turn Progress Card (Up to 2 Turns, Can Claim After 1st or 2nd) -->
+      <!-- Turn Progress Card -->
       <section class="turn-card" aria-label="Tiến trình lượt bốc">
         <div class="turn-header">
           <span class="turn-label" id="turnStatusText">Còn <strong>2 / 2</strong> lượt bốc</span>
@@ -72,11 +74,11 @@
       <!-- Action Banner (appears after Draw 1 or Draw 2) -->
       <section class="bottom-cta-wrap" id="claimBanner" hidden>
         <button type="button" class="gold-btn full-btn" id="btnOpenClaimForm">
-          Nhập Tên & SĐT để ghi nhận thưởng →
+          NHẬN LÌ XÌ
         </button>
       </section>
 
-      <!-- Completed Customer Receipt Card (shown after submitting Name + Phone) -->
+      <!-- Completed Customer Receipt Card -->
       <section class="receipt-card" id="receiptCard" hidden>
         <div class="receipt-badge">✓ ĐÃ GHI NHẬN THÀNH CÔNG</div>
         <div class="receipt-customer" id="receiptCustomerName">Nguyễn Văn A</div>
@@ -94,6 +96,20 @@
         </button>
       </section>
     </main>
+
+    <!-- Live Social-Proof Winner Popup (100k - 500k) -->
+    <div class="winner-popup" id="winnerPopup" aria-live="polite" aria-atomic="true">
+      <div class="winner-popup-icon" aria-hidden="true">🧧</div>
+      <div class="winner-popup-body">
+        <div class="winner-popup-line">
+          <strong id="wpName">Nguyễn Minh Anh</strong>
+          <span class="wp-phone" id="wpPhone">(0912***458)</span>
+        </div>
+        <div class="winner-popup-sub">
+          vừa nhận lì xì <strong class="wp-amount" id="wpAmount">500.000đ</strong> • <span id="wpTime">Vừa xong</span>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Reveal Prize Modal -->
@@ -129,10 +145,10 @@
 
         <div class="reveal-actions">
           <button type="button" class="gold-btn full-btn" id="btnRevealAction">
-            Bốc tiếp lần 2 →
+            BỐC LẠI
           </button>
           <button type="button" class="outline-btn full-btn" id="btnRevealClaimNow" hidden>
-            Dừng & Ghi nhận giải này
+            NHẬN LÌ XÌ 20.000đ
           </button>
         </div>
       </div>
